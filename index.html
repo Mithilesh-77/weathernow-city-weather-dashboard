@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherNow — Real-Time City Weather Dashboard</title>
+    <meta name="description" content="SkillMe Remote Web Development Internship Week 1 Milestone: WeatherNow City Weather Dashboard with real-time OpenWeatherMap API integration." />
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header & Search Bar -->
+        <header class="header">
+            <div class="logo-area">
+                <h1>Weather<span>Now</span></h1>
+                <p class="tagline">Real-Time City Weather Intelligence</p>
+            </div>
+            
+            <div class="search-container">
+                <form id="search-form" class="search-form" role="search">
+                    <label for="city-input" class="visually-hidden">Search city name</label>
+                    <input 
+                        type="text" 
+                        id="city-input" 
+                        placeholder="Search city (e.g., Chennai, London, Tokyo)..." 
+                        required
+                        aria-label="Search city name"
+                        autocomplete="off"
+                    >
+                    <button type="submit" id="search-btn" aria-label="Search">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <span>Search</span>
+                    </button>
+                </form>
+                <div id="api-key-container" class="api-key-container">
+                    <button id="toggle-api-key-btn" type="button" class="text-btn">Configure OpenWeatherMap API Key</button>
+                    <div id="api-key-input-box" class="api-key-input-box hidden">
+                        <input type="password" id="api-key-input" placeholder="Enter OpenWeatherMap API key (optional)">
+                        <button type="button" id="save-api-key-btn">Save</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Loading & Error States -->
+        <div id="loading-spinner" class="loading-spinner hidden" aria-live="polite">
+            <div class="spinner"></div>
+            <p>Fetching live weather data...</p>
+        </div>
+
+        <div id="error-message" class="error-message hidden" role="alert">
+            <p id="error-text">City not found. Please check the spelling and try again.</p>
+        </div>
+
+        <!-- Main Content Area -->
+        <main id="main-content" class="main-content">
+            <!-- Current Weather Card -->
+            <section class="current-weather-section">
+                <div class="current-weather-card">
+                    <div class="weather-header">
+                        <div>
+                            <h2 id="city-title">Chennai</h2>
+                            <p id="country-title" class="country-name">IN</p>
+                            <p id="date-text" class="date-text">Loading date...</p>
+                        </div>
+                        <div class="weather-icon-box">
+                            <span id="weather-emoji" role="img" aria-label="Weather condition icon">☀️</span>
+                            <p id="weather-condition" class="condition-text">Sunny</p>
+                        </div>
+                    </div>
+
+                    <div class="temperature-display">
+                        <div class="main-temp-group">
+                            <span id="current-temp" class="current-temp">32</span>
+                            <span class="temp-unit">°C</span>
+                        </div>
+                        <div class="temp-range">
+                            <span>Max: <strong id="max-temp">35°C</strong></span>
+                            <span>Min: <strong id="min-temp">27°C</strong></span>
+                        </div>
+                    </div>
+
+                    <p id="feels-like-text" class="feels-like">Feels like 34°C</p>
+
+                    <div class="weather-details-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Humidity</span>
+                            <span id="humidity-val" class="detail-value">65%</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Wind Speed</span>
+                            <span id="wind-val" class="detail-value">4.2 m/s</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Pressure</span>
+                            <span id="pressure-val" class="detail-value">1012 hPa</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Condition</span>
+                            <span id="condition-desc" class="detail-value">Clear Sky</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seven-Day Forecast Section -->
+            <section class="forecast-section">
+                <h3>7-Day Weather Forecast</h3>
+                <div id="forecast-container" class="forecast-container">
+                    <!-- Forecast cards populated by script.js -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>WeatherNow &mdash; SkillMe Remote Web Development Internship Week 1 Milestone</p>
+            <p class="footer-sub">Powered by OpenWeatherMap API &middot; Built with HTML5, CSS3, and Vanilla JavaScript</p>
+        </footer>
+    </div>
+
+    <script src="/script.js"></script>
+</body>
+</html>
