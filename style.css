@@ -1,6 +1,6 @@
 /* =========================================
    WeatherNow — CSS Stylesheet
-   SkillMe Internship Week 1 Milestone
+   SkillMe Internship Week 2 Milestone
    ========================================= */
 
 :root {
@@ -33,6 +33,7 @@ body {
     min-height: 100vh;
     line-height: 1.5;
     padding: 24px 16px;
+    transition: background 0.4s ease;
 }
 
 .dashboard-container {
@@ -75,12 +76,38 @@ body {
     margin-top: 2px;
 }
 
+.search-controls-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.unit-toggle-btn {
+    background: var(--soft-cyan);
+    color: var(--primary-dark);
+    border: 1px solid var(--sky-blue);
+    padding: 10px 16px;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.unit-toggle-btn:hover {
+    background: var(--primary-color);
+    color: var(--white);
+    transform: translateY(-1px);
+}
+
 .search-container {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     width: 100%;
-    max-width: 480px;
+    max-width: 420px;
 }
 
 .search-form {
@@ -133,42 +160,11 @@ body {
     transform: translateY(-1px);
 }
 
-.api-key-container {
+.search-validation {
     font-size: 12px;
-    text-align: right;
-}
-
-.text-btn {
-    background: none;
-    border: none;
-    color: var(--primary-color);
-    cursor: pointer;
-    font-weight: 500;
-    text-decoration: underline;
-}
-
-.api-key-input-box {
-    display: flex;
-    gap: 6px;
-    margin-top: 6px;
-}
-
-.api-key-input-box input {
-    flex: 1;
-    padding: 6px 10px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    font-size: 12px;
-}
-
-.api-key-input-box button {
-    padding: 6px 12px;
-    background: var(--text-main);
-    color: var(--white);
-    border: none;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    font-size: 12px;
+    color: #dc2626;
+    font-weight: 600;
+    padding-left: 16px;
 }
 
 .hidden {
@@ -186,7 +182,7 @@ body {
     border: 0;
 }
 
-/* Loading & Error */
+/* Loading & Error States */
 .loading-spinner {
     display: flex;
     flex-direction: column;
@@ -239,6 +235,7 @@ body {
     border: 1px solid rgba(56, 189, 248, 0.3);
     position: relative;
     overflow: hidden;
+    transition: var(--transition);
 }
 
 .current-weather-card::before {
@@ -322,6 +319,7 @@ body {
     color: var(--text-main);
     line-height: 1;
     letter-spacing: -2px;
+    transition: var(--transition);
 }
 
 .temp-unit {
@@ -505,6 +503,11 @@ body {
 
     .header {
         padding: 16px 20px;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-controls-wrapper {
         flex-direction: column;
         align-items: stretch;
     }

@@ -1,35 +1,50 @@
 # WeatherNow — Real-Time City Weather Dashboard
 
-**SkillMe Remote Web Development Internship – Week 1 Milestone**
+**SkillMe Full Stack Engineer Internship — Week 2 Milestone**
 
 ## Project Overview
 
-**WeatherNow** is a modern, responsive, and production-oriented city weather dashboard built using **HTML5, CSS3, and Vanilla JavaScript**, connected to the **OpenWeatherMap API**. 
-
-It is designed to provide real-time weather information, accurate 7-day forecasts, and detailed atmospheric metrics for cities worldwide with a clean, light-themed interface.
+**WeatherNow** is a modern, responsive, and professional city weather dashboard upgraded for **Week 2** of the SkillMe Full Stack Engineer Internship. It uses HTML5, CSS3, and Vanilla JavaScript, driven by a structured sample weather data model with dynamic DOM rendering, unit conversion (°C / °F), and city search validation.
 
 ---
 
-## Features
+## Week 2 Features Implemented
 
-- **City Search Bar**: Search any city worldwide with instant geocoding and live weather retrieval, accessible label support, and Enter key submission.
-- **Large Current-Weather Card**: Highlights current temperature, feels-like temperature, high/low range, weather condition emoji, humidity, wind speed, and atmospheric pressure.
-- **7-Day Weather Forecast**: Horizontally scrollable Flexbox forecast cards showing daily temperatures and weather conditions.
-- **Real API Integration**: Connects to the OpenWeatherMap API with robust error handling and built-in offline/fallback simulation mode for seamless presentation.
-- **Responsive Design**: Fully optimized for desktop, tablet, and mobile layouts with clean CSS variables and modern Flexbox grids.
+1. **JavaScript Data Structure (`sampleWeather`)**:
+   - Structured `sampleWeather` object separating `current` weather details and a `daily` array of exactly 7 forecast days.
+   - All internal temperatures stored strictly in Celsius.
+2. **Dynamic Dashboard Rendering**:
+   - Implemented `renderCurrent(data)`, `renderForecast(days)`, and `getWeatherEmoji(condition)`.
+   - All 7 forecast cards are dynamically generated using JavaScript template literals.
+   - Appropriate weather emojis assigned for sunny, cloudy, rainy, stormy, and snowy conditions.
+3. **Celsius / Fahrenheit Toggle**:
+   - Interactive toggle button in the header allowing users to switch units between °C and °F on the fly.
+   - Automatic conversion for current temperature, feels-like temperature, high/low range, and all 7 forecast temperatures using the formula `F = C * 9 / 5 + 32`.
+4. **City Search Functionality**:
+   - Form submission handling with `preventDefault()`.
+   - Empty input validation showing a clear visual validation error message.
+   - Dynamic city name and weather data updates based on search queries.
+5. **Code Quality & UI Consistency**:
+   - Fully preserved the existing Week 1 light theme, sky-blue/cyan color palette, rounded cards, smooth hover effects, and responsive mobile/desktop layout.
+   - Clean separation of data and display logic with zero console errors.
+
+---
+
+## Known Limitation
+
+- **Sample Data**: As specified for the Week 2 milestone, weather information currently uses sample data (`sampleWeather`) rather than a live external weather API.
 
 ---
 
 ## Technologies Used
 
-- **HTML5**: Semantic markup with accessibility attributes (`aria-label`, role tags).
-- **CSS3**: Custom properties (CSS variables), Flexbox, CSS Grid, media queries, and smooth hover transitions.
-- **JavaScript (Vanilla)**: Fetch API, async/await, DOM manipulation, event handling, and localStorage persistence.
-- **OpenWeatherMap API**: Current weather and 5-day forecast endpoints.
+- **HTML5**: Semantic markup with accessibility attributes.
+- **CSS3**: Custom CSS variables, Flexbox layouts, responsive design, and smooth hover/transition effects.
+- **JavaScript (Vanilla)**: Data structures, dynamic DOM rendering template literals, event listeners, and temperature conversion mathematics.
 
 ---
 
-## Project File Structure
+## Project Folder Structure
 
 ```text
 weathernow-city-weather-dashboard/
@@ -42,34 +57,13 @@ weathernow-city-weather-dashboard/
 
 ---
 
-## Installation & Running Instructions
+## How to Run Locally
 
-1. Clone or download the repository:
-   ```bash
-   git clone https://github.com/username/weathernow-city-weather-dashboard.git
-   ```
-2. Open the project folder in your code editor (e.g., VS Code).
-3. Open `index.html` in any modern web browser or run it using a local development server (like Live Server in VS Code).
-
----
-
-## API Key Configuration
-
-WeatherNow comes pre-configured with a public OpenWeatherMap sample key. To use your own API key:
-1. Get a free API key from [OpenWeatherMap](https://openweathermap.org/api).
-2. Click **"Configure OpenWeatherMap API Key"** at the top right of the dashboard.
-3. Enter your API key and click **Save**.
-
----
-
-## Future Improvements
-
-- Add air pollution / AQI tracking.
-- Add interactive weather radar maps.
-- Support saved favorite cities using `localStorage`.
+1. Clone or download the repository.
+2. Open `index.html` in any modern web browser or use a local development server (e.g., Live Server in VS Code).
 
 ---
 
 ## License
 
-MIT License &copy; 2026 SkillMe Remote Web Development Internship.
+MIT License &copy; 2026 SkillMe Full Stack Engineer Internship.

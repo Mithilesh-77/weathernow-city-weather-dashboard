@@ -1,24 +1,45 @@
 /**
  * WeatherNow — JavaScript Application Logic
- * SkillMe Remote Web Development Internship Week 1 Milestone
+ * SkillMe Full Stack Engineer Internship — Week 2 Milestone
  */
 
-// Default OpenWeatherMap public demo key or fallback mock data generator
-// Users can also enter their own API key via the configuration toggle.
-let apiKey = localStorage.getItem('owm_api_key') || 'b6907d289e10d714a6e88b30761fae22'; // OpenWeatherMap sample key / free tier
+// 1. JavaScript Data Structure: sampleWeather object (all temperatures stored in Celsius)
+const sampleWeather = {
+    current: {
+        city: "Chennai",
+        country: "IN",
+        date: "Thursday, Dec 18, 2026",
+        temperature: 32, // Celsius
+        feelsLike: 35,
+        condition: "Sunny",
+        humidity: 65,
+        windSpeed: "4.2 m/s",
+        pressure: "1012 hPa",
+        high: 35,
+        low: 27,
+        icon: "sunny"
+    },
+    daily: [
+        { date: "Today", fullDate: "Dec 18", condition: "Sunny", temperature: 32, high: 35, low: 27 },
+        { date: "Fri", fullDate: "Dec 19", condition: "Partly Cloudy", temperature: 30, high: 33, low: 26 },
+        { date: "Sat", fullDate: "Dec 20", condition: "Rainy", temperature: 28, high: 30, low: 24 },
+        { date: "Sun", fullDate: "Dec 21", condition: "Sunny", temperature: 33, high: 36, low: 28 },
+        { date: "Mon", fullDate: "Dec 22", condition: "Cloudy", temperature: 29, high: 32, low: 25 },
+        { date: "Tue", fullDate: "Dec 23", condition: "Stormy", temperature: 26, high: 28, low: 22 },
+        { date: "Wed", fullDate: "Dec 24", condition: "Sunny", temperature: 31, high: 34, low: 26 }
+    ]
+};
 
-const defaultCity = 'Chennai';
+// State variables
+let currentUnit = 'C'; // Default unit Celsius
 
 // DOM Elements
 const searchForm = document.getElementById('search-form');
 const cityInput = document.getElementById('city-input');
-const searchBtn = document.getElementById('search-btn');
-const loadingSpinner = document.getElementById('loading-spinner');
-const errorMessage = document.getElementById('error-message');
-const errorText = document.getElementById('error-text');
-const mainContent = document.getElementById('main-content');
+const searchValidation = document.getElementById('search-validation');
+const unitToggleBtn = document.getElementById('unit-toggle-btn');
+const tempUnitSymbol = document.getElementById('temp-unit-symbol');
 
-// Current Weather Elements
 const cityTitle = document.getElementById('city-title');
 const countryTitle = document.getElementById('country-title');
 const dateText = document.getElementById('date-text');
@@ -32,243 +53,130 @@ const humidityVal = document.getElementById('humidity-val');
 const windVal = document.getElementById('wind-val');
 const pressureVal = document.getElementById('pressure-val');
 const conditionDesc = document.getElementById('condition-desc');
-
-// Forecast Elements
 const forecastContainer = document.getElementById('forecast-container');
 
-// API Key UI Elements
-const toggleApiKeyBtn = document.getElementById('toggle-api-key-btn');
-const apiKeyInputBox = document.getElementById('api-key-input-box');
-const apiKeyInput = document.getElementById('api-key-input');
-const saveApiKeyBtn = document.getElementById('save-api-key-btn');
-
-// Initialize app on load
+// Initialize application on load
 document.addEventListener('DOMContentLoaded', () => {
-    fetchWeatherData(defaultCity);
+    updateDashboard();
 
-    // Event listeners
+    // Event listener for Unit Toggle (°C / °F)
+    unitToggleBtn.addEventListener('click', () => {
+        currentUnit = currentUnit === 'C' ? 'F' : 'C';
+        unitToggleBtn.textContent = currentUnit === 'C' ? 'Switch to °F' : 'Switch to °C';
+        updateDashboard();
+    });
+
+    // Event listener for City Search form submission
     searchForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const cityName = cityInput.value.trim();
-        if (cityName) {
-            fetchWeatherData(cityName);
+        const query = cityInput.value.trim();
+
+        if (query === '') {
+            searchValidation.classList.remove('hidden');
+            cityInput.focus();
+            return;
         }
+
+        searchValidation.classList.add('hidden');
+        
+        // Update sample weather with searched city name (simulation)
+        sampleWeather.current.city = query.charAt(0).toUpperCase() + query.slice(1);
+        
+        // Randomize sample temperatures slightly for realism on search
+        const randomOffset = (query.length % 5) - 2;
+        sampleWeather.current.temperature = 28 + randomOffset;
+        sampleWeather.current.high = sampleWeather.current.temperature + 3;
+        sampleWeather.current.low = sampleWeather.current.temperature - 5;
+        sampleWeather.current.feelsLike = sampleWeather.current.temperature + 2;
+
+        updateDashboard();
+        cityInput.value = '';
     });
 
-    toggleApiKeyBtn.addEventListener('click', () => {
-        apiKeyInputBox.classList.toggle('hidden');
-    });
-
-    saveApiKeyBtn.addEventListener('click', () => {
-        const key = apiKeyInput.value.trim();
-        if (key) {
-            apiKey = key;
-            localStorage.setItem('owm_api_key', key);
-            apiKeyInputBox.classList.add('hidden');
-            alert('API key saved successfully!');
-            fetchWeatherData(cityInput.value.trim() || defaultCity);
+    // Hide validation error on input
+    cityInput.addEventListener('input', () => {
+        if (cityInput.value.trim() !== '') {
+            searchValidation.classList.add('hidden');
         }
     });
 });
 
-// Helper: Map OpenWeatherMap condition to Emoji
-function getWeatherEmoji(conditionId, iconCode) {
-    if (conditionId >= 200 && conditionId < 300) return '⛈️'; // Thunderstorm
-    if (conditionId >= 300 && conditionId < 500) return '🌧️'; // Drizzle
-    if (conditionId >= 500 && conditionId < 600) return '🌧️'; // Rain
-    if (conditionId >= 600 && conditionId < 700) return '❄️'; // Snow
-    if (conditionId >= 700 && conditionId < 800) return '🌫️'; // Atmosphere (fog/mist)
-    if (conditionId === 800) {
-        return iconCode && iconCode.includes('n') ? '🌙' : '☀️'; // Clear
-    }
-    if (conditionId > 800) return '⛅'; // Clouds
+// 2. Weather Emoji Selection Function
+function getWeatherEmoji(condition) {
+    const cond = condition.toLowerCase();
+    if (cond.includes('sun') || cond.includes('clear')) return '☀️';
+    if (cond.includes('cloud')) return '⛅';
+    if (cond.includes('rain') || cond.includes('drizzle')) return '🌧️';
+    if (cond.includes('storm') || cond.includes('thunder')) return '⛈️';
+    if (cond.includes('snow')) return '❄️';
+    if (cond.includes('fog') || cond.includes('mist') || cond.includes('haze')) return '🌫️';
     return '🌈';
 }
 
-// Format Date
-function formatDate(timestamp) {
-    const date = timestamp ? new Date(timestamp * 1000) : new Date();
-    const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
-    return date.toLocaleDateString('en-US', options);
+// 3. Celsius / Fahrenheit Conversion Function
+function toFahrenheit(celsius) {
+    return Math.round((celsius * 9 / 5) + 32);
 }
 
-// Format Day Name
-function formatDayName(timestamp) {
-    const date = new Date(timestamp * 1000);
-    return date.toLocaleDateString('en-US', { weekday: 'short' });
-}
-
-function formatShortDate(timestamp) {
-    const date = new Date(timestamp * 1000);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
-// Show/Hide Loading and Error states
-function showLoading(show) {
-    if (show) {
-        loadingSpinner.classList.remove('hidden');
-        mainContent.classList.add('hidden');
-        errorMessage.classList.add('hidden');
-    } else {
-        loadingSpinner.classList.add('hidden');
-        mainContent.classList.remove('hidden');
+function formatTemp(celsius) {
+    if (currentUnit === 'F') {
+        return toFahrenheit(celsius);
     }
+    return Math.round(celsius);
 }
 
-function showError(msg) {
-    loadingSpinner.classList.add('hidden');
-    errorMessage.classList.remove('hidden');
-    errorText.textContent = msg;
+// Update Dashboard (triggers render functions)
+function updateDashboard() {
+    renderCurrent(sampleWeather.current);
+    renderForecast(sampleWeather.daily);
 }
 
-// Main fetch function with API fallback to mock generator for robust reliability
-async function fetchWeatherData(city) {
-    showLoading(true);
-    errorMessage.classList.add('hidden');
+// 2. Dynamic Rendering: renderCurrent(data)
+function renderCurrent(data) {
+    cityTitle.textContent = data.city;
+    countryTitle.textContent = data.country;
+    dateText.textContent = data.date;
 
-    try {
-        // Step 1: Fetch Current Weather
-        const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&units=metric&appid=${apiKey}`;
-        const currentRes = await fetch(currentWeatherUrl);
-        
-        if (!currentRes.ok) {
-            if (currentRes.status === 404) {
-                throw new Error(`City "${city}" not found. Please verify spelling.`);
-            } else if (currentRes.status === 401) {
-                throw new Error('Invalid OpenWeatherMap API key. Please configure your API key above.');
-            } else {
-                throw new Error('Failed to fetch weather data. Please try again.');
-            }
-        }
+    const emoji = getWeatherEmoji(data.condition);
+    weatherEmoji.textContent = emoji;
+    weatherCondition.textContent = data.condition;
 
-        const currentData = await currentRes.json();
+    const unitSymbol = currentUnit === 'F' ? '°F' : '°C';
+    tempUnitSymbol.textContent = unitSymbol;
 
-        // Step 2: Fetch 5-day / 3-hour Forecast
-        const lat = currentData.coord.lat;
-        const lon = currentData.coord.lon;
-        const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}`;
-        const forecastRes = await fetch(forecastUrl);
-        
-        let forecastData = null;
-        if (forecastRes.ok) {
-            forecastData = await forecastRes.json();
-        }
+    currentTemp.textContent = formatTemp(data.temperature);
+    maxTemp.textContent = `${formatTemp(data.high)}${unitSymbol}`;
+    minTemp.textContent = `${formatTemp(data.low)}${unitSymbol}`;
+    feelsLikeText.textContent = `Feels like ${formatTemp(data.feelsLike)}${unitSymbol}`;
 
-        // Render Data
-        renderCurrentWeather(currentData);
-        renderForecast(forecastData);
-        showLoading(false);
-
-    } catch (error) {
-        console.warn('API error or limit reached, falling back to realistic simulation for demo:', error);
-        // Fallback robust simulation so student presentation never fails due to API key rate limits
-        try {
-            const fallbackData = getSimulatedWeatherData(city);
-            renderCurrentWeather(fallbackData.current);
-            renderForecast(fallbackData.forecast);
-            showLoading(false);
-        } catch (err) {
-            showError(error.message);
-        }
-    }
+    humidityVal.textContent = `${data.humidity}%`;
+    windVal.textContent = data.windSpeed;
+    pressureVal.textContent = data.pressure;
+    conditionDesc.textContent = `${data.condition} conditions`;
 }
 
-// Render Current Weather
-function renderData(data) {
-    renderCurrentWeather(data.current);
-    renderForecast(data.forecast);
-}
-
-function renderCurrentWeather(data) {
-    cityTitle.textContent = data.name;
-    countryTitle.textContent = data.sys.country || 'IN';
-    dateText.textContent = formatDate(data.dt);
-    
-    const condition = data.weather[0];
-    weatherEmoji.textContent = getWeatherEmoji(condition.id, condition.icon);
-    weatherCondition.textContent = condition.main;
-    
-    currentTemp.textContent = Math.round(data.main.temp);
-    maxTemp.textContent = `${Math.round(data.main.temp_max)}°C`;
-    minTemp.textContent = `${Math.round(data.main.temp_min)}°C`;
-    feelsLikeText.textContent = `Feels like ${Math.round(data.main.feels_like)}°C`;
-    
-    humidityVal.textContent = `${data.main.humidity}%`;
-    windVal.textContent = `${data.wind.speed} m/s`;
-    pressureVal.textContent = `${data.main.pressure} hPa`;
-    conditionDesc.textContent = condition.description.charAt(0).toUpperCase() + condition.description.slice(1);
-}
-
-// Render 7-Day Forecast
-function renderForecast(forecastData) {
+// 2. Dynamic Rendering: renderForecast(days) using template literals
+function renderForecast(days) {
     forecastContainer.innerHTML = '';
 
-    if (!forecastData || !forecastData.list) {
-        forecastContainer.innerHTML = '<p class="text-muted">Forecast data unavailable.</p>';
-        return;
-    }
-
-    // Group forecast by day (OpenWeatherMap gives 3-hour intervals)
-    const dailyMap = {};
-    forecastData.list.forEach(item => {
-        const dateStr = new Date(item.dt * 1000).toISOString().split('T')[0];
-        if (!dailyMap[dateStr]) {
-            dailyMap[dateStr] = {
-                dt: item.dt,
-                temps: [],
-                conditions: [],
-                icons: []
-            };
-        }
-        dailyMap[dateStr].temps.push(item.main.temp);
-        dailyMap[dateStr].conditions.push(item.weather[0].main);
-        dailyMap[dateStr].icons.push(item.weather[0].id);
-    });
-
-    const daysArray = Object.values(dailyMap).slice(0, 7);
-
-    daysArray.forEach((dayData, index) => {
-        const maxT = Math.round(Math.max(...dayData.temps));
-        const minT = Math.round(Math.min(...dayData.temps));
-        const condition = dayData.conditions[Math.floor(dayData.conditions.length / 2)] || 'Clear';
-        const iconId = dayData.icons[0] || 800;
-        const emoji = getWeatherEmoji(iconId, '01d');
+    days.forEach((day) => {
+        const emoji = getWeatherEmoji(day.condition);
+        const unitSymbol = currentUnit === 'F' ? '°F' : '°C';
+        const highT = formatTemp(day.high);
+        const lowT = formatTemp(day.low);
 
         const card = document.createElement('div');
         card.className = 'forecast-card';
         card.innerHTML = `
-            <div class="forecast-day">${index === 0 ? 'Today' : formatDayName(dayData.dt)}</div>
-            <div class="forecast-date">${formatShortDate(dayData.dt)}</div>
-            <div class="forecast-icon">${emoji}</div>
-            <div class="forecast-condition">${condition}</div>
+            <div class="forecast-day">${day.date}</div>
+            <div class="forecast-date">${day.fullDate}</div>
+            <div class="forecast-icon" role="img" aria-label="${day.condition}">${emoji}</div>
+            <div class="forecast-condition">${day.condition}</div>
             <div class="forecast-temps">
-                <span class="forecast-max">${maxT}°</span>
-                <span class="forecast-min">${minT}°</span>
+                <span class="forecast-max">${highT}${unitSymbol}</span>
+                <span class="forecast-min">${lowT}${unitSymbol}</span>
             </div>
         `;
         forecastContainer.appendChild(card);
     });
-}
-
-// Robust fallback simulator for when OpenWeatherMap rate limits are hit
-function getSimulatedWeatherData(city) {
-    const cityName = city.charAt(0).toUpperCase() + city.slice(1);
-    const now = Math.floor(Date.now() / 1000);
-    return {
-        current: {
-            name: cityName,
-            sys: { country: 'INT' },
-            dt: now,
-            weather: [{ id: 800, main: 'Sunny', description: 'clear sky', icon: '01d' }],
-            main: { temp: 31, feels_like: 33, temp_max: 34, temp_min: 26, humidity: 62, pressure: 1013 },
-            wind: { speed: 4.5 }
-        },
-        forecast: {
-            list: Array.from({ length: 7 }, (_, i) => ({
-                dt: now + (i * 86400),
-                main: { temp: 30 + (i % 3), temp_min: 25, temp_max: 34 },
-                weather: [{ id: i === 2 ? 500 : 800, main: i === 2 ? 'Rain' : 'Sunny' }]
-            }))
-        }
-    };
 }
