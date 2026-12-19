@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WeatherNow — Real-Time City Weather Dashboard</title>
-    <meta name="description" content="SkillMe Full Stack Engineer Internship Week 2: WeatherNow City Weather Dashboard with sample data and unit toggle." />
+    <meta name="description" content="SkillMe Full Stack Engineer Internship Week 3: WeatherNow City Weather Dashboard with real-time Open-Meteo API integration." />
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -17,6 +17,9 @@
             </div>
             
             <div class="search-controls-wrapper">
+                <button id="location-btn" class="unit-toggle-btn" type="button" aria-label="Use My Location">
+                    📍 My Location
+                </button>
                 <button id="unit-toggle-btn" class="unit-toggle-btn" type="button" aria-label="Toggle temperature unit">
                     Switch to °F
                 </button>
@@ -26,7 +29,7 @@
                         <input 
                             type="text" 
                             id="city-input" 
-                            placeholder="Search city (e.g., Chennai, London)..." 
+                            placeholder="Search city (e.g., Pune, Chennai, Tokyo)..." 
                             aria-label="Search city name"
                             autocomplete="off"
                         >
@@ -43,7 +46,7 @@
         <!-- Loading & Error States -->
         <div id="loading-spinner" class="loading-spinner hidden" aria-live="polite">
             <div class="spinner"></div>
-            <p>Loading weather data...</p>
+            <p id="loading-text">Fetching live weather data...</p>
         </div>
 
         <div id="error-message" class="error-message hidden" role="alert">
@@ -54,7 +57,7 @@
         <main id="main-content" class="main-content">
             <!-- Current Weather Card -->
             <section class="current-weather-section">
-                <div id="current-weather-card" class="current-weather-card sunny-bg">
+                <div id="current-weather-card" class="current-weather-card">
                     <div class="weather-header">
                         <div>
                             <h2 id="city-title">Chennai</h2>
@@ -63,7 +66,7 @@
                         </div>
                         <div class="weather-icon-box">
                             <span id="weather-emoji" role="img" aria-label="Weather condition icon">☀️</span>
-                            <p id="weather-condition" class="condition-text">Sunny</p>
+                            <p id="weather-condition" class="condition-text">Clear sky</p>
                         </div>
                     </div>
 
@@ -87,7 +90,7 @@
                         </div>
                         <div class="detail-item">
                             <span class="detail-label">Wind Speed</span>
-                            <span id="wind-val" class="detail-value">4.2 m/s</span>
+                            <span id="wind-val" class="detail-value">4.2 km/h</span>
                         </div>
                         <div class="detail-item">
                             <span class="detail-label">Pressure</span>
@@ -95,7 +98,7 @@
                         </div>
                         <div class="detail-item">
                             <span class="detail-label">Condition</span>
-                            <span id="condition-desc" class="detail-value">Clear Sky</span>
+                            <span id="condition-desc" class="detail-value">Clear sky</span>
                         </div>
                     </div>
                 </div>
@@ -112,8 +115,8 @@
 
         <!-- Footer -->
         <footer class="footer">
-            <p>WeatherNow &mdash; SkillMe Full Stack Engineer Internship Week 2 Milestone</p>
-            <p class="footer-sub">Powered by Sample Weather Data &middot; Built with HTML5, CSS3, and Vanilla JavaScript</p>
+            <p>WeatherNow &mdash; SkillMe Full Stack Engineer Internship Week 3 Milestone</p>
+            <p class="footer-sub">Powered by Open-Meteo API &middot; Built with HTML5, CSS3, and Vanilla JavaScript</p>
         </footer>
     </div>
 

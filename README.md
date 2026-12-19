@@ -1,46 +1,37 @@
 # WeatherNow — Real-Time City Weather Dashboard
 
-**SkillMe Full Stack Engineer Internship — Week 2 Milestone**
+**SkillMe Full Stack Engineer Internship — Week 3 Milestone**
 
 ## Project Overview
 
-**WeatherNow** is a modern, responsive, and professional city weather dashboard upgraded for **Week 2** of the SkillMe Full Stack Engineer Internship. It uses HTML5, CSS3, and Vanilla JavaScript, driven by a structured sample weather data model with dynamic DOM rendering, unit conversion (°C / °F), and city search validation.
+**WeatherNow** is a modern, responsive, and production-grade city weather dashboard upgraded for **Week 3** of the SkillMe Full Stack Engineer Internship. It connects seamlessly to the free, real-time **Open-Meteo API** (Geocoding and Weather Forecast endpoints) with zero API key requirements.
 
 ---
 
-## Week 2 Features Implemented
+## Week 3 Features Implemented
 
-1. **JavaScript Data Structure (`sampleWeather`)**:
-   - Structured `sampleWeather` object separating `current` weather details and a `daily` array of exactly 7 forecast days.
-   - All internal temperatures stored strictly in Celsius.
-2. **Dynamic Dashboard Rendering**:
-   - Implemented `renderCurrent(data)`, `renderForecast(days)`, and `getWeatherEmoji(condition)`.
-   - All 7 forecast cards are dynamically generated using JavaScript template literals.
-   - Appropriate weather emojis assigned for sunny, cloudy, rainy, stormy, and snowy conditions.
-3. **Celsius / Fahrenheit Toggle**:
-   - Interactive toggle button in the header allowing users to switch units between °C and °F on the fly.
-   - Automatic conversion for current temperature, feels-like temperature, high/low range, and all 7 forecast temperatures using the formula `F = C * 9 / 5 + 32`.
-4. **City Search Functionality**:
-   - Form submission handling with `preventDefault()`.
-   - Empty input validation showing a clear visual validation error message.
-   - Dynamic city name and weather data updates based on search queries.
-5. **Code Quality & UI Consistency**:
-   - Fully preserved the existing Week 1 light theme, sky-blue/cyan color palette, rounded cards, smooth hover effects, and responsive mobile/desktop layout.
-   - Clean separation of data and display logic with zero console errors.
-
----
-
-## Known Limitation
-
-- **Sample Data**: As specified for the Week 2 milestone, weather information currently uses sample data (`sampleWeather`) rather than a live external weather API.
+1. **Geocoding API Integration (`getCoordinates`)**:
+   - Fetches latitude, longitude, city name, and country dynamically from `https://geocoding-api.open-meteo.com/v1/search?name={CITY}&count=1`.
+   - Handles empty/invalid searches with friendly "City not found" error feedback.
+2. **Real-Time Weather API (`getWeather`)**:
+   - Connects to `https://api.open-meteo.com/v1/forecast` fetching live current temperature, weather codes, wind speed, relative humidity, and 7-day daily forecast data.
+3. **Open-Meteo WMO Weather Code & Emoji Mapping**:
+   - Maps official WMO weather codes (0 for Clear sky ☀️, 1–3 for Partly cloudy 🌤️, 51–65 for Rain 🌧️, 95–99 for Thunderstorm ⛈️, etc.).
+4. **Loading State & Error Handling**:
+   - Disables search buttons and shows an active loading message during API requests.
+   - Robust `try/catch` error handling for network failures, invalid input, and missing search results.
+5. **Celsius / Fahrenheit Toggle**:
+   - Preserves unit conversion (°C / °F) for live weather data across current temperature, feels-like temperature, and all 7 daily forecast cards.
+6. **Optional Stretch Goal (Geolocation)**:
+   - Added a **"📍 My Location"** button allowing users to fetch live weather instantly based on browser GPS coordinates.
 
 ---
 
 ## Technologies Used
 
 - **HTML5**: Semantic markup with accessibility attributes.
-- **CSS3**: Custom CSS variables, Flexbox layouts, responsive design, and smooth hover/transition effects.
-- **JavaScript (Vanilla)**: Data structures, dynamic DOM rendering template literals, event listeners, and temperature conversion mathematics.
+- **CSS3**: Custom CSS variables, Flexbox layout, responsive design, and smooth transitions.
+- **JavaScript (Vanilla)**: Fetch API, async/await, Geolocation API, WMO code mapping, and dynamic DOM rendering.
 
 ---
 
@@ -59,8 +50,11 @@ weathernow-city-weather-dashboard/
 
 ## How to Run Locally
 
-1. Clone or download the repository.
-2. Open `index.html` in any modern web browser or use a local development server (e.g., Live Server in VS Code).
+1. Clone or download the repository from GitHub:
+   ```bash
+   git clone https://github.com/Mithilesh-77/weathernow-city-weather-dashboard.git
+   ```
+2. Open `index.html` in any modern web browser or run via a local development server (e.g., Live Server in VS Code).
 
 ---
 
