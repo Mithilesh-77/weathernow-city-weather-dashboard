@@ -1,6 +1,6 @@
 /* =========================================
    WeatherNow — CSS Stylesheet
-   SkillMe Internship Week 2 Milestone
+   SkillMe Full Stack Engineer Internship — Week 4
    ========================================= */
 
 :root {
@@ -34,6 +34,7 @@ body {
     line-height: 1.5;
     padding: 24px 16px;
     transition: background 0.4s ease;
+    overflow-x: hidden;
 }
 
 .dashboard-container {
@@ -41,7 +42,7 @@ body {
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 24px;
 }
 
 /* Header & Search Bar */
@@ -167,6 +168,118 @@ body {
     padding-left: 16px;
 }
 
+/* Saved Cities Section */
+.saved-cities-section {
+    background: var(--white);
+    padding: 16px 24px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.saved-cities-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.saved-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.saved-chips-container {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    flex: 1;
+}
+
+.saved-city-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--soft-cyan);
+    color: var(--primary-dark);
+    padding: 6px 12px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--sky-blue);
+    transition: var(--transition);
+}
+
+.saved-city-chip:hover {
+    background: var(--primary-color);
+    color: var(--white);
+    transform: translateY(-1px);
+}
+
+.saved-city-chip.active {
+    background: var(--primary-color);
+    color: var(--white);
+    box-shadow: 0 0 0 2px var(--sky-blue);
+}
+
+.remove-chip-btn {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 0 2px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.8;
+}
+
+.remove-chip-btn:hover {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.1);
+}
+
+/* City Title Row & Save City Button */
+.city-name-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.save-city-btn {
+    background: var(--soft-cyan);
+    color: var(--primary-dark);
+    border: 1px solid var(--sky-blue);
+    padding: 6px 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.save-city-btn:hover {
+    background: var(--primary-color);
+    color: var(--white);
+    transform: translateY(-1px);
+}
+
+.save-city-btn.saved {
+    background: #f59e0b;
+    color: var(--white);
+    border-color: #d97706;
+}
+
 .hidden {
     display: none !important;
 }
@@ -180,6 +293,12 @@ body {
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     border: 0;
+}
+
+/* Accessibility Focus Styles */
+button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
 }
 
 /* Loading & Error States */
@@ -223,7 +342,7 @@ body {
 .main-content {
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 24px;
 }
 
 /* Current Weather Card */
@@ -253,6 +372,8 @@ body {
     justify-content: space-between;
     align-items: flex-start;
     margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
 }
 
 .weather-header h2 {
@@ -419,7 +540,7 @@ body {
     border-radius: var(--radius);
     padding: 20px 16px;
     min-width: 140px;
-    flex: 1;
+    flex: 0 0 140px;
     text-align: center;
     box-shadow: var(--shadow-card);
     border: 1px solid rgba(56, 189, 248, 0.2);
@@ -487,7 +608,7 @@ body {
     color: var(--text-muted);
     font-size: 14px;
     border-top: 1px solid rgba(203, 213, 225, 0.5);
-    margin-top: 24px;
+    margin-top: 16px;
 }
 
 .footer-sub {

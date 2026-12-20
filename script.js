@@ -1,12 +1,13 @@
 /**
  * WeatherNow — JavaScript Application Logic
- * SkillMe Full Stack Engineer Internship — Week 3 Milestone
- * Real-Time Weather API Integration via Open-Meteo
+ * SkillMe Full Stack Engineer Internship — Week 4 Milestone
+ * Real-Time Weather API Integration, Saved Cities & Preference Persistence
  */
 
 // Application State
-let currentUnit = 'C'; // 'C' or 'F'
+let currentUnit = localStorage.getItem('weathernow_unit') || 'C'; // 'C' or 'F'
 let weatherDataCache = null;
+let currentCityInfo = { name: 'Chennai', country: 'IN', lat: 13.0827, lon: 80.2707 };
 
 // DOM Elements
 const searchForm = document.getElementById('search-form');
@@ -15,6 +16,8 @@ const searchBtn = document.getElementById('search-btn');
 const searchValidation = document.getElementById('search-validation');
 const unitToggleBtn = document.getElementById('unit-toggle-btn');
 const locationBtn = document.getElementById('location-btn');
+const saveCityBtn = document.getElementById('save-city-btn');
+const savedChipsContainer = document.getElementById('saved-chips-container');
 const tempUnitSymbol = document.getElementById('temp-unit-symbol');
 
 const loadingSpinner = document.getElementById('loading-spinner');
@@ -40,8 +43,15 @@ const forecastContainer = document.getElementById('forecast-container');
 
 // Initialize App on Load
 document.addEventListener('DOMContentLoaded', () => {
-    // Load default city (Chennai) on startup
-    fetchCityWeather('Chennai');
+    // Restore unit toggle button text
+    unitToggleBtn.textContent = currentUnit === 'C' ? 'Switch to °F' : 'Switch to °C';
+
+    // Load saved cities from localStorage
+    renderSavedCitiesChips();
+
+    // Restore last searched city or default
+    const lastCity = localStorage.getItem('weathernow_last_city') || 'Chennai';
+    fetchCityWeather(lastCity);
 
     // Event listeners
     searchForm.addEventListener('submit', async (e) => {
@@ -64,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     unitToggleBtn.addEventListener('click', () => {
         currentUnit = currentUnit === 'C' ? 'F' : 'C';
+        localStorage.setItem('weathernow_unit', currentUnit);
         unitToggleBtn.textContent = currentUnit === 'C' ? 'Switch to °F' : 'Switch to °C';
         if (weatherDataCache) {
             renderDashboard(weatherDataCache);
@@ -81,9 +92,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const lat = position.coords.latitude;
                 const lon = position.coords.longitude;
                 try {
-                    // Reverse geocode or fetch directly by lat/lon
                     const weather = await getWeather(lat, lon, 'My Location', 'GPS');
                     weatherDataCache = weather;
+                    currentCityInfo = { name: 'My Location', country: 'GPS', lat, lon };
+                    updateSaveButtonState();
                     renderDashboard(weather);
                     showLoading(false);
                 } catch (err) {
@@ -97,9 +109,105 @@ document.addEventListener('DOMContentLoaded', () => {
             { timeout: 10000 }
         );
     });
+
+    // Save City Button Listener
+    saveCityBtn.addEventListener('click', () => {
+        saveCurrentCity();
+    });
 });
 
-// 1. Get Coordinates using Open-Meteo Geocoding API
+// 1. Saved Cities Management (localStorage with try/catch)
+function getSavedCities() {
+    try {
+        const stored = localStorage.getItem('weathernow_saved_cities');
+        return stored ? JSON.parse(stored) : [];
+    } catch (e) {
+        console.error('Error parsing saved cities from localStorage:', e);
+        return [];
+    }
+}
+
+function saveCityToStorage(cityObj) {
+    try {
+        const cities = getSavedCities();
+        const normalizedName = cityObj.name.toLowerCase();
+        // Prevent duplicates by normalized name or coordinates
+        const exists = cities.some(c => c.name.toLowerCase() === normalizedName || (Math.abs(c.lat - cityObj.lat) < 0.01 && Math.abs(c.lon - cityObj.lon) < 0.01));
+        if (!exists) {
+            cities.push(cityObj);
+            localStorage.setItem('weathernow_saved_cities', JSON.stringify(cities));
+            renderSavedCitiesChips();
+            updateSaveButtonState();
+        }
+    } catch (e) {
+        console.error('Error saving city to localStorage:', e);
+    }
+}
+
+function removeCityFromStorage(cityName) {
+    try {
+        let cities = getSavedCities();
+        cities = cities.filter(c => c.name.toLowerCase() !== cityName.toLowerCase());
+        localStorage.setItem('weathernow_saved_cities', JSON.stringify(cities));
+        renderSavedCitiesChips();
+        updateSaveButtonState();
+    } catch (e) {
+        console.error('Error removing city from localStorage:', e);
+    }
+}
+
+function isCitySaved(cityName) {
+    const cities = getSavedCities();
+    return cities.some(c => c.name.toLowerCase() === cityName.toLowerCase());
+}
+
+function updateSaveButtonState() {
+    if (isCitySaved(currentCityInfo.name)) {
+        saveCityBtn.textContent = '⭐ Saved';
+        saveCityBtn.classList.add('saved');
+    } else {
+        saveCityBtn.textContent = '⭐ Save City';
+        saveCityBtn.classList.remove('saved');
+    }
+}
+
+function saveCurrentCity() {
+    saveCityToStorage(currentCityInfo);
+}
+
+// Render Saved Cities as Clickable Chips
+function renderSavedCitiesChips() {
+    const cities = getSavedCities();
+    savedChipsContainer.innerHTML = '';
+
+    if (cities.length === 0) {
+        savedChipsContainer.innerHTML = '<span class="saved-label" style="font-weight: 400; text-transform: none; color: var(--text-muted);">No saved cities yet. Search a city and click Save.</span>';
+        return;
+    }
+
+    cities.forEach(city => {
+        const chip = document.createElement('div');
+        chip.className = `saved-city-chip ${currentCityInfo.name.toLowerCase() === city.name.toLowerCase() ? 'active' : ''}`;
+        chip.innerHTML = `
+            <span class="chip-name">${city.name}</span>
+            <button type="button" class="remove-chip-btn" aria-label="Remove ${city.name}" title="Remove">×</button>
+        `;
+
+        // Click chip to load weather
+        chip.addEventListener('click', (e) => {
+            if (e.target.classList.contains('remove-chip-btn')) {
+                e.stopPropagation();
+                removeCityFromStorage(city.name);
+                return;
+            }
+            fetchWeatherByCoords(city.lat, city.lon, city.name, city.country);
+        });
+
+        savedChipsContainer.appendChild(chip);
+    });
+}
+
+// 1 & 2. Get Coordinates using Open-Meteo Geocoding API
 async function getCoordinates(city) {
     const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`;
     const response = await fetch(url);
@@ -113,15 +221,35 @@ async function getCoordinates(city) {
     return data.results[0];
 }
 
-// 2. Get Weather using Open-Meteo Forecast API
+// Get Weather using Open-Meteo Forecast API
 async function getWeather(lat, lon, cityName, countryName) {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=7&timezone=auto`;
     const response = await fetch(url);
     if (!response.ok) {
         throw new Error('Weather forecast service unavailable.');
     }
     const data = await response.json();
     return transformWeatherData(data, cityName, countryName);
+}
+
+// Fetch weather by coordinates (for saved city chips)
+async function fetchWeatherByCoords(lat, lon, cityName, countryName) {
+    showLoading(true, `Loading weather for ${cityName}...`);
+    errorMessage.classList.add('hidden');
+
+    try {
+        const weather = await getWeather(lat, lon, cityName, countryName);
+        weatherDataCache = weather;
+        currentCityInfo = { name: cityName, country: countryName, lat, lon };
+        localStorage.setItem('weathernow_last_city', cityName);
+        updateSaveButtonState();
+        renderSavedCitiesChips();
+        renderDashboard(weather);
+        showLoading(false);
+    } catch (error) {
+        showLoading(false);
+        showError(error.message || 'Failed to fetch weather data.');
+    }
 }
 
 // Main Controller for City Search
@@ -138,6 +266,13 @@ async function fetchCityWeather(city) {
 
         const weather = await getWeather(lat, lon, name, country);
         weatherDataCache = weather;
+        currentCityInfo = { name, country, lat, lon };
+        
+        // Remember last searched city
+        localStorage.setItem('weathernow_last_city', name);
+
+        updateSaveButtonState();
+        renderSavedCitiesChips();
         renderDashboard(weather);
         showLoading(false);
     } catch (error) {
@@ -146,7 +281,7 @@ async function fetchCityWeather(city) {
     }
 }
 
-// 3. Data Transformation into Structured Object
+// Data Transformation into Structured Object
 function transformWeatherData(apiData, cityName, countryName) {
     const current = apiData.current;
     const daily = apiData.daily;
@@ -155,9 +290,10 @@ function transformWeatherData(apiData, cityName, countryName) {
     const weatherCode = current.weather_code;
     const conditionText = getWeatherConditionText(weatherCode);
 
-    // Format 7 days forecast
     const dailyForecasts = [];
-    for (let i = 0; i < daily.time.length; i++) {
+    const totalDays = daily && daily.time ? Math.min(daily.time.length, 7) : 7;
+
+    for (let i = 0; i < totalDays; i++) {
         const dateObj = new Date(daily.time[i]);
         const dayName = i === 0 ? 'Today' : dateObj.toLocaleDateString('en-US', { weekday: 'short' });
         const shortDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -179,12 +315,12 @@ function transformWeatherData(apiData, cityName, countryName) {
             country: countryName,
             date: new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' }),
             temperature: currentTempC,
-            feelsLike: currentTempC + 2, // Estimated feels-like
+            feelsLike: currentTempC + 2,
             condition: conditionText,
             weatherCode: weatherCode,
             humidity: current.relative_humidity_2m,
             windSpeed: `${current.wind_speed_10m} km/h`,
-            pressure: '1013 hPa', // Standard atmospheric pressure default
+            pressure: '1013 hPa',
             high: daily.temperature_2m_max[0],
             low: daily.temperature_2m_min[0]
         },
@@ -192,7 +328,7 @@ function transformWeatherData(apiData, cityName, countryName) {
     };
 }
 
-// 4. Weather Emoji & Condition Text Mapping (Open-Meteo WMO Codes)
+// Weather Emoji & Condition Text Mapping (Open-Meteo WMO Codes)
 function getWeatherConditionText(code) {
     switch (code) {
         case 0: return 'Clear sky';
@@ -241,7 +377,7 @@ function getWeatherEmoji(code) {
     return '☀️';
 }
 
-// 7. Temperature Conversion (°C / °F)
+// Temperature Conversion (°C / °F)
 function toFahrenheit(celsius) {
     return Math.round((celsius * 9 / 5) + 32);
 }
@@ -253,7 +389,7 @@ function formatTemp(celsius) {
     return Math.round(celsius);
 }
 
-// 5. Loading State Helper
+// Loading State Helper
 function showLoading(show, message = 'Loading weather data...') {
     if (show) {
         loadingText.textContent = message;
@@ -262,21 +398,24 @@ function showLoading(show, message = 'Loading weather data...') {
         errorMessage.classList.add('hidden');
         searchBtn.disabled = true;
         locationBtn.disabled = true;
+        saveCityBtn.disabled = true;
     } else {
         loadingSpinner.classList.add('hidden');
         mainContent.classList.remove('hidden');
         searchBtn.disabled = false;
         locationBtn.disabled = false;
+        saveCityBtn.disabled = false;
     }
 }
 
-// 6. Error Handling Helper
+// Error Handling Helper
 function showError(msg) {
     loadingSpinner.classList.add('hidden');
     errorMessage.classList.remove('hidden');
     errorText.textContent = msg;
     searchBtn.disabled = false;
     locationBtn.disabled = false;
+    saveCityBtn.disabled = false;
 }
 
 // Render Dashboard
@@ -310,6 +449,11 @@ function renderCurrent(data) {
 
 function renderForecast(days) {
     forecastContainer.innerHTML = '';
+
+    if (!days || days.length === 0) {
+        forecastContainer.innerHTML = '<p class="text-muted">No forecast data available.</p>';
+        return;
+    }
 
     days.forEach((day) => {
         const emoji = getWeatherEmoji(day.weatherCode);

@@ -1,29 +1,34 @@
 # WeatherNow — Real-Time City Weather Dashboard
 
-**SkillMe Full Stack Engineer Internship — Week 3 Milestone**
+**SkillMe Full Stack Engineer Internship — Week 4 Milestone**
 
 ## Project Overview
 
-**WeatherNow** is a modern, responsive, and production-grade city weather dashboard upgraded for **Week 3** of the SkillMe Full Stack Engineer Internship. It connects seamlessly to the free, real-time **Open-Meteo API** (Geocoding and Weather Forecast endpoints) with zero API key requirements.
+**WeatherNow** is a modern, responsive, and production-grade city weather dashboard upgraded for **Week 4** of the SkillMe Full Stack Engineer Internship. It connects to the real-time **Open-Meteo API**, features saved favorite cities with `localStorage` persistence, remembers user preferences (unit and last searched city), and includes accessibility & mobile optimization.
 
 ---
 
-## Week 3 Features Implemented
+## Week 4 Features Implemented
 
-1. **Geocoding API Integration (`getCoordinates`)**:
-   - Fetches latitude, longitude, city name, and country dynamically from `https://geocoding-api.open-meteo.com/v1/search?name={CITY}&count=1`.
-   - Handles empty/invalid searches with friendly "City not found" error feedback.
-2. **Real-Time Weather API (`getWeather`)**:
-   - Connects to `https://api.open-meteo.com/v1/forecast` fetching live current temperature, weather codes, wind speed, relative humidity, and 7-day daily forecast data.
-3. **Open-Meteo WMO Weather Code & Emoji Mapping**:
-   - Maps official WMO weather codes (0 for Clear sky ☀️, 1–3 for Partly cloudy 🌤️, 51–65 for Rain 🌧️, 95–99 for Thunderstorm ⛈️, etc.).
-4. **Loading State & Error Handling**:
-   - Disables search buttons and shows an active loading message during API requests.
-   - Robust `try/catch` error handling for network failures, invalid input, and missing search results.
-5. **Celsius / Fahrenheit Toggle**:
-   - Preserves unit conversion (°C / °F) for live weather data across current temperature, feels-like temperature, and all 7 daily forecast cards.
-6. **Optional Stretch Goal (Geolocation)**:
-   - Added a **"📍 My Location"** button allowing users to fetch live weather instantly based on browser GPS coordinates.
+1. **Saved Cities & Favorites**:
+   - Save any searched city as a favorite using the **"⭐ Save City"** button beside the city name.
+   - Stores city name, country, latitude, and longitude in `localStorage` with safe `try/catch` JSON parsing.
+   - Automatically loads saved cities as clickable chips upon reopening the app.
+   - Click any saved city chip to instantly load its live weather data using stored coordinates.
+   - Remove saved cities individually with the `×` button.
+   - Prevents duplicate city entries by normalizing city names and coordinate proximity.
+2. **Remember User Preferences**:
+   - Automatically remembers the last searched city and restores it upon page reload.
+   - Remembers the selected Celsius (°C) or Fahrenheit (°F) temperature unit preference.
+3. **Responsive Design & Mobile Optimization**:
+   - Fully optimized for mobile screens (including 375px width devices).
+   - Prevents horizontal page scrolling while allowing smooth horizontal scrolling for forecast cards.
+   - Saved city chips wrap correctly across screen sizes.
+4. **Accessibility**:
+   - Semantic HTML buttons with descriptive `aria-label` attributes.
+   - Visible keyboard focus rings (`:focus-visible`) for smooth keyboard navigation.
+5. **Data Safety & Robust Error Handling**:
+   - Handles invalid `localStorage` JSON, geolocation rejections, and Open-Meteo API failures gracefully.
 
 ---
 
@@ -31,7 +36,7 @@
 
 - **HTML5**: Semantic markup with accessibility attributes.
 - **CSS3**: Custom CSS variables, Flexbox layout, responsive design, and smooth transitions.
-- **JavaScript (Vanilla)**: Fetch API, async/await, Geolocation API, WMO code mapping, and dynamic DOM rendering.
+- **JavaScript (Vanilla)**: Fetch API, async/await, Geolocation API, LocalStorage persistence, and dynamic DOM rendering.
 
 ---
 
@@ -48,13 +53,19 @@ weathernow-city-weather-dashboard/
 
 ---
 
-## How to Run Locally
+## Installation & Local Execution
 
 1. Clone or download the repository from GitHub:
    ```bash
    git clone https://github.com/Mithilesh-77/weathernow-city-weather-dashboard.git
    ```
 2. Open `index.html` in any modern web browser or run via a local development server (e.g., Live Server in VS Code).
+
+---
+
+## Deployment Link Placeholder
+
+- **Live Preview URL**: [WeatherNow Published Application](https://ais-pre-7i5aa3uf4a6spxexjb4fau-28387863561.asia-east1.run.app)
 
 ---
 

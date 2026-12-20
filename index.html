@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WeatherNow — Real-Time City Weather Dashboard</title>
-    <meta name="description" content="SkillMe Full Stack Engineer Internship Week 3: WeatherNow City Weather Dashboard with real-time Open-Meteo API integration." />
+    <meta name="description" content="SkillMe Full Stack Engineer Internship Week 4: WeatherNow City Weather Dashboard with saved cities and preference persistence." />
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -43,6 +43,16 @@
             </div>
         </header>
 
+        <!-- Saved Cities Chips Bar -->
+        <section id="saved-cities-section" class="saved-cities-section">
+            <div class="saved-cities-header">
+                <span class="saved-label">Favorite Cities:</span>
+                <div id="saved-chips-container" class="saved-chips-container">
+                    <!-- Populated dynamically by script.js -->
+                </div>
+            </div>
+        </section>
+
         <!-- Loading & Error States -->
         <div id="loading-spinner" class="loading-spinner hidden" aria-live="polite">
             <div class="spinner"></div>
@@ -59,8 +69,13 @@
             <section class="current-weather-section">
                 <div id="current-weather-card" class="current-weather-card">
                     <div class="weather-header">
-                        <div>
-                            <h2 id="city-title">Chennai</h2>
+                        <div class="city-title-group">
+                            <div class="city-name-row">
+                                <h2 id="city-title">Chennai</h2>
+                                <button id="save-city-btn" class="save-city-btn" type="button" aria-label="Save current city to favorites" title="Save City">
+                                    ⭐ Save City
+                                </button>
+                            </div>
                             <p id="country-title" class="country-name">IN</p>
                             <p id="date-text" class="date-text">Loading date...</p>
                         </div>
@@ -115,11 +130,11 @@
 
         <!-- Footer -->
         <footer class="footer">
-            <p>WeatherNow &mdash; SkillMe Full Stack Engineer Internship Week 3 Milestone</p>
+            <p>WeatherNow &mdash; SkillMe Full Stack Engineer Internship Week 4 Milestone</p>
             <p class="footer-sub">Powered by Open-Meteo API &middot; Built with HTML5, CSS3, and Vanilla JavaScript</p>
         </footer>
     </div>
 
-    <script src="/script.js"></script>
+    <script type="module" src="/script.js"></script>
 </body>
 </html>
